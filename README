@@ -1,0 +1,26 @@
+See Copyright Notice in main.lua
+
+This is not an accurate implementation of Flap 0.0, because of
+the way Lua stores numbers among other reasons like:
+- not every type is included
+- after creating a list setting a key of it is not yet supported
+- "any" type included
+- no booleans and no logical operators like "=", ">", "<", ">=", "<=" ...
+- no if statements
+- no while loops
+- no memory Control
+- garbage collector
+- sandboxed
+- no generics
+- no structs
+- no method-faking via colon
+- no modules
+- no multithreading
+- temporary functions like "for"
+- no deciding precedence via parentheses
+- no maps e.g. `brace_open (name type value,)* brace_close`
+- and I foresee bugs
+et cetera
+
+Additional transpilation to C and compilation to WASM are my goals.
+Self-hosting would then get more logical once Flap can become native.

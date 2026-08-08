@@ -1,0 +1,5 @@
+See Copyright Notice in main.lua
+
+Control over memory and performance via e.g. manual memory allocation and deallocation
+Strictness and Standardization via e.g. a big standard library, plenty of keywords and strict syntax
+Simplicity via e.g. less complexity

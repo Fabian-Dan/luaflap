@@ -1,0 +1,20 @@
+; See Copyright Notice in main.lua
+; hi
+
+nums [f64] [1, 2, 3, 4]
+
+iter i f64 {
+  display(nums[i])
+}
+
+for(1, 1, get_length(nums), iter)
+
+func_a x f64 : any {
+  func_b : f64 {
+    ret x + 1
+  }
+
+  ret func_b
+}
+
+display(func_a(4)())
