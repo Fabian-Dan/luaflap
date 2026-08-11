@@ -195,7 +195,7 @@ function Parser:parse_call_and_member_statement()
   end
 
   local open = self:peek()
-  if not open or (open.kind ~= "parenthesis_open" and open.kind ~= "bracket_open") then
+  if not open or (open.kind ~= "angle_bracket_open" and open.kind ~= "bracket_open") then
     self.i = self.i - 1
     return nil
   end
@@ -219,12 +219,8 @@ function Parser:parse_call_and_member_statement()
   location:set_end(value.location)
   return Node.expression_statement(
     Node.assignment_expression(
-      Node.identifier(
-        name.value,
-        {},
-        name.location
-      ),
       expression,
+      value,
       location
     ),
     location
@@ -236,7 +232,7 @@ function Parser:parse_call_and_member_expressions()
   if not name then return nil end
 
   local open = self:peek()
-  if not open or (open.kind ~= "parenthesis_open" and open.kind ~= "bracket_open") then
+  if not open or (open.kind ~= "angle_bracket_open" and open.kind ~= "bracket_open") then
     self.i = self.i - 1
     return nil
   end
@@ -246,15 +242,15 @@ function Parser:parse_call_and_member_expressions()
     {},
     name.location
   )
-  while self:peek() and (self:peek().kind == "parenthesis_open" or self:peek().kind == "bracket_open") do
-    if self:peek().kind == "parenthesis_open" then
+  while self:peek() and (self:peek().kind == "angle_bracket_open" or self:peek().kind == "bracket_open") do
+    if self:peek().kind == "angle_bracket_open" then
       self:next()
 
       local arguments = {}
-      while self:peek() and self:peek().kind ~= "parenthesis_close" do
+      while self:peek() and self:peek().kind ~= "angle_bracket_close" do
         table.insert(arguments, self:parse_expression())
         local comma = self:expect("comma")
-        if not comma and (self:peek() and self:peek().kind ~= "parenthesis_close") then
+        if not comma and (self:peek() and self:peek().kind ~= "angle_bracket_close") then
           error("LuaFlap: Parser: Expected comma at \"" .. tostring(self:peek()) .. "\"")
         end
       end
@@ -359,18 +355,40 @@ function Parser:parse_expression()
 end
 
 function Parser:parse_additive()
-  local left = self:parse_primary()
+  local left = self:parse_multiplicative()
 
   while self:peek() do
     local operation = self:expect({ "plus", "minus" })
+    if not operation then break end
+
+    local right = self:parse_multiplicative()
+    local location = Location.new()
+    location:set_start(left.location)
+    location:set_end(right.location)
+    left = Node.binary_expression(
+      operation.kind == "plus" and "addition" or "subtraction",
+      left,
+      right,
+      location
+    )
+  end
+
+  return left
+end
+
+function Parser:parse_multiplicative()
+  local left = self:parse_primary()
+
+  while self:peek() do
+    local operation = self:expect({ "star", "slash" })
     if not operation then break end
 
     local right = self:parse_primary()
     local location = Location.new()
     location:set_start(left.location)
     location:set_end(right.location)
-    return Node.binary_expression(
-      operation.kind == "plus" and "addition" or "subtraction",
+    left = Node.binary_expression(
+      operation.kind == "star" and "multiplication" or "division",
       left,
       right,
       location
@@ -400,6 +418,17 @@ function Parser:try_parse_primary()
       token.kind == "numeric_literal" and "numeric" or "string",
       token.location
     )
+  end
+
+  token = self:expect("parenthesis_open")
+  if token then
+    local expression = self:parse_expression()
+    local close = self:expect("parenthesis_close")
+    if not close then
+      error("LuaFlap: Expected closing parenthesis at \"" .. tostring(self:peek()) .. "\"")
+    end
+
+    return expression
   end
 
   token = self:peek()

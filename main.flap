@@ -1,20 +1,28 @@
 ; See Copyright Notice in main.lua
-; hi
 
-nums [f64] [1, 2, 3, 4]
-
-iter i f64 {
-  display(nums[i])
+func a f64 {
+  display<a + 1 - 8>
 }
 
-for(1, 1, get_length(nums), iter)
+x f64 1
+x (1 + 2 + x) * 2
+func<x>
+display<(1 + 2) * 3 - 7>
 
 func_a x f64 : any {
-  func_b : f64 {
-    ret x + 1
+  func_b y f64 : f64 {
+    func_c z f64 : f64 {
+      ret x + y + z
+    }
+
+    ret func_c
   }
 
   ret func_b
 }
 
-display(func_a(4)())
+display<func_a<2><3><4> - 6>
+
+nums [f64] [1, [4, 5]]
+nums[1][1] 2
+display<nums[1][0] + nums[1][1] - 2>
